@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why Zipf's Law Works — One Mechanism at a Time</title>
+<title>Zipf's Law — Examples & Mechanisms</title>
 <style>
   :root{
     --bg: #fbfbfa;
-    --fg: #16181d;
-    --body: #33373d;
-    --muted: #6b7280;
-    --soft: #f2f1ee;
+    --fg: #15171c;
+    --body: #363b42;
+    --muted: #6d7480;
+    --soft: #f3f2ef;
+    --soft-2: #efeeea;
     --accent: #2f6f5e;
-    --line: rgba(0,0,0,.07);
+    --line: rgba(0,0,0,.065);
+    --radius: 16px;
   }
 
   *{ box-sizing: border-box; }
-  html, body{ margin: 0; padding: 0; }
-
+  html{ scroll-behavior: smooth; }
   body{
+    margin: 0;
     background: var(--bg);
     color: var(--fg);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
@@ -28,99 +30,113 @@
     line-height: 1.65;
   }
 
-  /* ---------- Thin sticky navbar ---------- */
-  .nav{
+  /* ---------- thin sticky header ---------- */
+  .site-header{
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: rgba(251,251,250,.86);
+    z-index: 100;
+    background: rgba(251,251,250,.88);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
     backdrop-filter: blur(14px) saturate(1.3);
     box-shadow: 0 1px 0 var(--line);
   }
-
-  .nav-inner{
-    max-width: 880px;
+  .header-inner{
+    max-width: 860px;
     margin: 0 auto;
-    height: 54px;
-    padding: 0 20px;
+    height: 56px;
+    padding: 0 22px;
     display: flex;
     align-items: center;
-    gap: 22px;
+    justify-content: space-between;
+    gap: 16px;
   }
-
   .brand{
-    font-size: 13px;
-    font-weight: 650;
-    letter-spacing: .01em;
-    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.01em;
     color: var(--fg);
-    flex: none;
-  }
-  .brand span{ color: var(--muted); font-weight: 500; }
-
-  .tabs{
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 54px;
-    flex: 1;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .tabs::-webkit-scrollbar{ display: none; }
-
-  .tab{
-    appearance: none;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--muted);
-    padding: 7px 12px;
-    border-radius: 9px;
+    text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
-    transition: color .18s ease, background .18s ease;
+  }
+  .brand span{
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ---------- nav dropdown ---------- */
+  .nav-dd{
+    position: relative;
     flex: none;
   }
-  .tab:hover{ color: var(--fg); background: rgba(0,0,0,.035); }
-  .tab:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tab.is-active{ color: var(--fg); font-weight: 650; }
+  .nav-dd summary{
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    padding: 8px 12px;
+    border-radius: 10px;
+    transition: background .18s ease;
+    user-select: none;
+  }
+  .nav-dd summary::-webkit-details-marker{ display: none; }
+  .nav-dd summary:hover{ background: rgba(0,0,0,.04); }
+  .nav-dd summary:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nav-dd .chev{
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    transition: transform .22s ease;
+  }
+  .nav-dd[open] .chev{ transform: rotate(180deg); }
 
-  .indicator{
+  .dd-panel{
     position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: 0;
-    border-radius: 2px;
-    background: var(--accent);
-    opacity: 0;
-    transition: transform .3s cubic-bezier(.4,0,.2,1),
-                width .3s cubic-bezier(.4,0,.2,1),
-                opacity .3s ease;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 250px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 18px 40px -18px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.04);
+    animation: ddIn .18s ease;
   }
-  .indicator.ready{ opacity: 1; }
-
-  /* ---------- Content ---------- */
-  main{
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 60px 24px 140px;
-  }
-
-  .panel{ display: none; }
-  .panel.is-active{
-    display: block;
-    animation: rise .38s cubic-bezier(.22,.8,.35,1);
-  }
-  @keyframes rise{
-    from{ opacity: 0; transform: translateY(8px); }
+  @keyframes ddIn{
+    from{ opacity: 0; transform: translateY(-4px); }
     to{ opacity: 1; transform: none; }
+  }
+  .dd-panel a{
+    display: block;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    color: var(--body);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+  .dd-panel a:hover{ background: var(--soft); color: var(--fg); }
+  .dd-panel .dd-label{
+    padding: 8px 12px 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dd-panel .dd-sep{
+    height: 1px;
+    background: var(--line);
+    margin: 6px 8px;
+  }
+
+  /* ---------- main ---------- */
+  main{
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 62px 24px 150px;
   }
 
   .eyebrow{
@@ -131,68 +147,49 @@
     text-transform: uppercase;
     color: var(--accent);
   }
-
   h1{
-    margin: 0 0 22px;
-    font-size: clamp(27px, 4.6vw, 37px);
-    line-height: 1.16;
-    letter-spacing: -.022em;
-    font-weight: 720;
+    margin: 0 0 20px;
+    font-size: clamp(29px, 4.8vw, 40px);
+    line-height: 1.14;
+    letter-spacing: -.025em;
+    font-weight: 740;
   }
-
-  .lead{
-    margin: 0 0 36px;
-    font-size: 19px;
-    line-height: 1.55;
-    color: #3a3f47;
+  h2{
+    margin: 0 0 12px;
+    font-size: clamp(21px, 3.2vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -.018em;
+    font-weight: 700;
   }
-
   p{
     margin: 0 0 18px;
     font-size: 16.5px;
     color: var(--body);
   }
-
-  h2{
-    margin: 40px 0 12px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .11em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .lead{
+    margin: 0 0 34px;
+    font-size: 19px;
+    line-height: 1.55;
+    color: #3b4048;
   }
-
   strong{ font-weight: 650; color: var(--fg); }
 
-  /* soft, borderless callout */
-  .note{
-    margin: 26px 0 30px;
-    padding: 18px 22px;
-    background: var(--soft);
-    border-radius: 14px;
-    font-size: 15.5px;
-    line-height: 1.6;
-    color: #3a3f47;
-  }
-  .note b{ color: var(--fg); font-weight: 650; }
-
-  /* formula block */
   .formula{
-    margin: 30px 0 34px;
-    padding: 24px 22px;
+    margin: 30px 0 36px;
+    padding: 26px 22px;
     background: var(--soft);
-    border-radius: 14px;
+    border-radius: var(--radius);
     text-align: center;
   }
   .formula .mono{
     display: block;
-    font-size: clamp(19px, 3.6vw, 23px);
-    font-weight: 600;
-    letter-spacing: -.01em;
+    font-size: clamp(20px, 3.8vw, 25px);
+    font-weight: 650;
+    letter-spacing: -.015em;
     color: var(--fg);
     font-variant-numeric: tabular-nums;
   }
-  .formula sup{ font-size: .68em; }
+  .formula sup{ font-size: .66em; }
   .formula .sub{
     display: block;
     margin-top: 10px;
@@ -200,382 +197,528 @@
     color: var(--muted);
   }
 
-  /* tiny bar chart */
-  .chart{ margin: 6px 0 34px; }
-  .row{
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 11px;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
+  /* ---------- examples grid ---------- */
+  .example-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 26px 0 46px;
   }
-  .row .rank{ width: 56px; flex: none; color: var(--muted); }
-  .row .track{ flex: 1; display: flex; align-items: center; }
-  .row .bar{
-    height: 10px;
-    border-radius: 6px;
-    background: var(--accent);
-    opacity: .82;
+  .ex{
+    background: var(--soft);
+    border-radius: 13px;
+    padding: 16px 17px;
+    transition: background .18s ease;
   }
-  .row .val{ width: 38px; flex: none; text-align: right; color: var(--muted); }
+  .ex:hover{ background: var(--soft-2); }
+  .ex .domain{
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ex .line{
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--body);
+  }
+  .ex .line b{ color: var(--fg); font-weight: 650; }
 
-  /* simple list */
+  /* ---------- accordion / dropdown sections ---------- */
+  .section-label{
+    margin: 50px 0 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .acc{
+    background: transparent;
+    border-radius: 14px;
+    transition: background .2s ease;
+    scroll-margin-top: 78px;
+  }
+  .acc + .acc{ margin-top: 4px; }
+  .acc[open]{ background: rgba(0,0,0,.022); }
+  .acc summary{
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 17px 18px;
+    border-radius: 14px;
+    transition: background .18s ease;
+  }
+  .acc summary::-webkit-details-marker{ display: none; }
+  .acc summary:hover{ background: rgba(0,0,0,.032); }
+  .acc summary:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .acc .num{
+    flex: none;
+    width: 26px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+  .acc .titles{ flex: 1; min-width: 0; }
+  .acc .title{
+    display: block;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    color: var(--fg);
+    line-height: 1.3;
+  }
+  .acc .subtitle{
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .acc .chev{
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 4px;
+    color: var(--muted);
+    transition: transform .22s ease;
+  }
+  .acc[open] .chev{ transform: rotate(180deg); }
+
+  .acc-body{
+    padding: 0 22px 24px 58px;
+    animation: bodyIn .24s ease;
+  }
+  @keyframes bodyIn{
+    from{ opacity: 0; transform: translateY(-3px); }
+    to{ opacity: 1; transform: none; }
+  }
+  .acc-body p{ font-size: 16px; margin-bottom: 16px; }
+  .acc-body p:last-child{ margin-bottom: 0; }
+
+  .note{
+    margin: 22px 0 6px;
+    padding: 16px 18px;
+    background: var(--soft);
+    border-radius: 13px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #3c4148;
+  }
+  .note b{ color: var(--fg); font-weight: 650; }
+
   ul{
     margin: 0 0 18px;
     padding-left: 20px;
   }
   li{
-    margin-bottom: 8px;
-    font-size: 16.5px;
+    margin-bottom: 7px;
+    font-size: 16px;
     color: var(--body);
   }
   li::marker{ color: var(--accent); }
 
-  .closer{
-    margin-top: 40px;
-    padding-top: 28px;
+  .takeaway{
+    margin-top: 52px;
+    padding-top: 30px;
     box-shadow: 0 -1px 0 var(--line);
-    font-size: 15.5px;
-    color: var(--muted);
   }
+  .takeaway p{ font-size: 16px; }
 
-  @media (max-width: 560px){
-    .nav-inner{ gap: 12px; padding: 0 14px; }
-    .brand{ display: none; }
-    main{ padding: 40px 20px 110px; }
+  /* ---------- responsive ---------- */
+  @media (max-width: 620px){
+    .header-inner{ padding: 0 16px; }
+    .brand span{ display: none; }
+    main{ padding: 42px 18px 110px; }
     .lead{ font-size: 17.5px; }
     p, li{ font-size: 16px; }
+    .example-grid{ grid-template-columns: 1fr; }
+    .acc summary{ padding: 15px 14px; gap: 10px; }
+    .acc-body{ padding: 0 16px 22px 50px; }
+    .acc .subtitle{ font-size: 12.5px; }
   }
 
   @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
     *{ transition: none !important; animation: none !important; }
   }
 </style>
 </head>
-<body>
+<body id="top">
 
-<header class="nav">
-  <div class="nav-inner">
-    <div class="brand">Zipf&rsquo;s Law <span>· one mechanism at a time</span></div>
-    <nav class="tabs" role="tablist" aria-label="Mechanisms">
-      <button class="tab is-active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="feedback">Feedback</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="effort">Least Effort</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="coding">Coding</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="random">Randomness</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="hidden">Hidden Causes</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="takeaway">Takeaway</button>
-      <span class="indicator" aria-hidden="true"></span>
-    </nav>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">Zipf&rsquo;s Law <span>· examples &amp; mechanisms</span></a>
+
+    <details class="nav-dd">
+      <summary>
+        Contents
+        <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="dd-panel">
+        <div class="dd-label">Start here</div>
+        <a href="#top">Overview &amp; formula</a>
+        <a href="#examples">Examples everywhere</a>
+        <div class="dd-sep"></div>
+        <div class="dd-label">Mechanisms</div>
+        <a href="#m1">1 · The rich get richer</a>
+        <a href="#m2">2 · Least effort</a>
+        <a href="#m3">3 · Efficient coding</a>
+        <a href="#m4">4 · Randomness &amp; entropy</a>
+        <a href="#m5">5 · Hidden causes</a>
+        <div class="dd-sep"></div>
+        <a href="#takeaway">Takeaway</a>
+      </div>
+    </details>
   </div>
 </header>
 
 <main>
 
-  <!-- ============ OVERVIEW ============ -->
-  <section class="panel is-active" id="overview" role="tabpanel">
-    <p class="eyebrow">The pattern</p>
-    <h1>Why the second-most-popular thing appears about half as often as the first</h1>
-    <p class="lead">
-      It&rsquo;s a statistical signature called <strong>Zipf&rsquo;s law</strong> — and once you
-      know it, you start seeing it almost everywhere.
-    </p>
+  <!-- ===== HERO ===== -->
+  <p class="eyebrow">The pattern</p>
+  <h1>Why the second-most-popular thing appears about half as often as the first</h1>
+  <p class="lead">
+    It&rsquo;s a statistical signature called <strong>Zipf&rsquo;s law</strong>. Once you know it,
+    you start noticing it in language, cities, markets, the web — almost everywhere.
+  </p>
+  <p>
+    Rank things by how often they show up. Then compare frequency to rank. You get a very steep
+    curve: a handful of giants at the top, and an enormously long tail of tiny ones.
+  </p>
 
+  <div class="formula">
+    <span class="mono">frequency &prop; 1 / rank<sup>&alpha;</sup></span>
+    <span class="sub">with &alpha; &asymp; 1, rank 2 is about &frac12; of rank 1, rank 3 about &#8531;…</span>
+  </div>
+
+  <!-- ===== EXAMPLES ===== -->
+  <section id="examples" style="scroll-margin-top:78px">
+    <h2>Examples everywhere</h2>
     <p>
-      Rank things by how often they show up: words in a book, cities by population, websites by
-      incoming links, surnames in a country. Plot frequency against rank and you get a very steep
-      curve — a handful of giants at the top, and an enormously long tail of tiny ones.
+      Zipf&rsquo;s law is not just a language curiosity. The same rank–frequency shape shows up in
+      many complex systems. Here are some of the clearest everyday examples.
     </p>
 
-    <div class="formula">
-      <span class="mono">frequency &prop; 1 / rank<sup>&alpha;</sup></span>
-      <span class="sub">with &alpha; &asymp; 1, the 2nd is about &frac12; the 1st, the 3rd about &#8531;…</span>
+    <div class="example-grid">
+      <div class="ex">
+        <span class="domain">English words</span>
+        <div class="line"><b>&ldquo;the&rdquo;</b> is the most frequent word; <b>&ldquo;of&rdquo;</b>
+          is usually second — and its count is often close to half.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">City populations</span>
+        <div class="line">The largest city in a country is often roughly twice the size of the
+          second-largest — and the long tail of small towns is huge.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Web links</span>
+        <div class="line">A few hubs — Wikipedia, YouTube, major news sites — receive a
+          disproportionate share of all incoming links.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Wealth</span>
+        <div class="line">A small fraction of people hold a very large share of total wealth;
+          the rest form a long, thin tail.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Firm sizes</span>
+        <div class="line">A handful of giant companies employ or earn far more than the
+          millions of small firms beneath them.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Book sales</span>
+        <div class="line">Bestsellers sell in huge numbers; most published books sell only a
+          few hundred copies. The top few dominate.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Music streams</span>
+        <div class="line">Top artists and tracks collect billions of streams, while most
+          artists sit in a very long tail of modest plays.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">App downloads</span>
+        <div class="line">A few apps get most installs; the app store is mostly a vast tail of
+          low-download apps.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Scientific citations</span>
+        <div class="line">A small number of papers receive thousands of citations; most papers
+          are cited rarely or never.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Surnames</span>
+        <div class="line">Common surnames like Smith or Johnson are far more frequent than the
+          thousands of rare surnames in a country.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Wikipedia edits</span>
+        <div class="line">A tiny fraction of editors make a huge share of all edits; most
+          accounts edit only a handful of times.</div>
+      </div>
+      <div class="ex">
+        <span class="domain">Phone &amp; email contacts</span>
+        <div class="line">A few people account for most of your messages and calls; the rest
+          of your contacts are contacted rarely.</div>
+      </div>
     </div>
-
-    <div class="chart" aria-hidden="true">
-      <div class="row"><span class="rank">rank 1</span><span class="track"><span class="bar" style="width:100%"></span></span><span class="val">100</span></div>
-      <div class="row"><span class="rank">rank 2</span><span class="track"><span class="bar" style="width:50%"></span></span><span class="val">50</span></div>
-      <div class="row"><span class="rank">rank 3</span><span class="track"><span class="bar" style="width:33%"></span></span><span class="val">33</span></div>
-      <div class="row"><span class="rank">rank 4</span><span class="track"><span class="bar" style="width:25%"></span></span><span class="val">25</span></div>
-      <div class="row"><span class="rank">rank 5</span><span class="track"><span class="bar" style="width:20%"></span></span><span class="val">20</span></div>
-    </div>
-
-    <p>
-      In English, &ldquo;the&rdquo; is usually the most frequent word and &ldquo;of&rdquo; is
-      second — and their counts really do land close to a 2:1 ratio. Not exactly, but remarkably
-      close, across languages, authors and centuries.
-    </p>
 
     <div class="note">
-      <b>Important:</b> this isn&rsquo;t a law of nature like gravity. It&rsquo;s an
-      <b>emergent pattern</b> — a shape that many very different processes naturally fall into.
-      The next tabs each explain one of those processes.
+      <b>A caution:</b> not every example follows the exact 1/rank rule. Zipf&rsquo;s law is an
+      approximate, emergent pattern. The point is the overall <b>shape</b>: a few giants, a huge tail,
+      and a steep drop from rank 1 to rank 2.
     </div>
   </section>
 
-  <!-- ============ FEEDBACK ============ -->
-  <section class="panel" id="feedback" role="tabpanel">
-    <p class="eyebrow">Mechanism 1</p>
-    <h1>The rich get richer</h1>
-    <p class="lead">
-      Popular things attract more attention, and that attention makes them even more popular.
-    </p>
+  <!-- ===== MECHANISMS ===== -->
+  <p class="section-label" id="mechanisms">The mechanisms — one at a time</p>
+  <p style="margin-bottom:22px">
+    No single explanation covers everything. Each dropdown below explains one common mechanism
+    that can produce a Zipf-like pattern.
+  </p>
 
-    <p>
-      Imagine a new web page choosing where to link. It doesn&rsquo;t pick randomly — it links to
-      sites it has actually heard of. Wikipedia already has millions of links pointing at it, so it
-      gains more. A personal blog with three links gains almost nothing.
-    </p>
-
-    <p>
-      This feedback loop is called <strong>preferential attachment</strong>. Newcomers attach in
-      proportion to how big something already is. It&rsquo;s the Matthew Effect: to those who have,
-      more will be given.
-    </p>
-
-    <h2>Where you see it</h2>
-    <ul>
-      <li>Cities — people move to cities that already have people and jobs</li>
-      <li>Citations — papers cite papers that are already famous</li>
-      <li>Wealth and follower counts</li>
-      <li>Words — writers reuse words that are already common</li>
-    </ul>
-
-    <div class="note">
-      <b>The key point:</b> start with a few items and let every new one attach in proportion to
-      current popularity. You get a Zipf-shaped distribution almost automatically. Nobody has to
-      plan it, and nobody has to be told to do it.
+  <!-- M1 -->
+  <details class="acc" id="m1" open>
+    <summary>
+      <span class="num">01</span>
+      <span class="titles">
+        <span class="title">The rich get richer</span>
+        <span class="subtitle">Feedback loops &amp; preferential attachment</span>
+      </span>
+      <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    <div class="acc-body">
+      <p>
+        Popular things attract more attention, and that attention makes them even more popular.
+        Imagine a new web page choosing where to link: it doesn&rsquo;t pick randomly — it links to
+        sites it has heard of. Wikipedia already has millions of links, so it gains more. A tiny
+        blog with three links gains almost nothing.
+      </p>
+      <p>
+        This feedback loop is called <strong>preferential attachment</strong>. Newcomers attach in
+        proportion to how big something already is. It&rsquo;s the Matthew Effect: to those who
+        have, more will be given.
+      </p>
+      <ul>
+        <li>Cities: people move to cities that already have people and jobs</li>
+        <li>Citations: papers cite papers that are already famous</li>
+        <li>Wealth and follower counts</li>
+        <li>Words: writers reuse words that are already common</li>
+      </ul>
+      <div class="note">
+        <b>Key point:</b> start with a few items and let every new one attach in proportion to
+        current popularity. You get a Zipf-shaped distribution almost automatically. No planner is
+        needed.
+      </div>
     </div>
-  </section>
+  </details>
 
-  <!-- ============ LEAST EFFORT ============ -->
-  <section class="panel" id="effort" role="tabpanel">
-    <p class="eyebrow">Mechanism 2</p>
-    <h1>Least effort</h1>
-    <p class="lead">
-      Speakers want to say as little as possible. Listeners want to understand as much as possible.
-      The compromise looks exactly like Zipf&rsquo;s law.
-    </p>
-
-    <p>
-      This was Zipf&rsquo;s own explanation. Every word is a trade-off between two costs:
-    </p>
-
-    <ul>
-      <li><strong>The speaker&rsquo;s cost</strong> — the physical effort of producing the sounds.
-          Short and simple is cheap.</li>
-      <li><strong>The listener&rsquo;s cost</strong> — the mental effort of identifying the word.
-          Short words are ambiguous and rely heavily on context.</li>
-    </ul>
-
-    <p>
-      So the meanings we need constantly get the cheapest possible labels — <em>a</em>,
-      <em>the</em>, <em>of</em>, <em>go</em> — while rare meanings get long, distinctive ones like
-      <em>photosynthesis</em> or <em>notwithstanding</em>. That inverse relationship between
-      frequency and length <strong>is</strong> the shape of Zipf&rsquo;s law.
-    </p>
-
-    <div class="note">
-      <b>Same logic, other places:</b> transport networks, supply chains and organisational
-      structures all funnel flow through a few big hubs. Connecting everything to everything is
-      too expensive; a few well-chosen hubs is cheap.
+  <!-- M2 -->
+  <details class="acc" id="m2">
+    <summary>
+      <span class="num">02</span>
+      <span class="titles">
+        <span class="title">Least effort</span>
+        <span class="subtitle">The speaker–listener trade-off</span>
+      </span>
+      <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    <div class="acc-body">
+      <p>
+        Speakers want to say as little as possible. Listeners want to understand as much as
+        possible. The compromise looks exactly like Zipf&rsquo;s law. This was Zipf&rsquo;s own
+        explanation.
+      </p>
+      <p>
+        Every word is a trade-off between two costs: the <strong>speaker&rsquo;s cost</strong>
+        (physical effort — short and simple is cheap) and the <strong>listener&rsquo;s cost</strong>
+        (mental effort — short words are ambiguous and rely on context).
+      </p>
+      <p>
+        So the meanings we need constantly get the cheapest possible labels — <em>a</em>,
+        <em>the</em>, <em>of</em>, <em>go</em> — while rare meanings get long, distinctive words
+        like <em>photosynthesis</em> or <em>notwithstanding</em>. That inverse relationship between
+        frequency and length <strong>is</strong> the shape of Zipf&rsquo;s law.
+      </p>
+      <div class="note">
+        <b>Same logic elsewhere:</b> transport networks and supply chains funnel flow through a few
+        big hubs. Connecting everything to everything is too expensive; a few well-chosen hubs is
+        cheap.
+      </div>
     </div>
-  </section>
+  </details>
 
-  <!-- ============ CODING ============ -->
-  <section class="panel" id="coding" role="tabpanel">
-    <p class="eyebrow">Mechanism 3</p>
-    <h1>Efficient coding</h1>
-    <p class="lead">
-      The shortest codes get assigned to the most probable signals — so frequency and length end up
-      locked together.
-    </p>
-
-    <p>
-      In information theory, the most efficient way to encode a message is to give frequent symbols
-      short codes and rare symbols long ones. Morse code does precisely this: <em>E</em> is a single
-      dot; <em>Q</em> is dash-dash-dot-dash.
-    </p>
-
-    <p>
-      Languages do it too. The <strong>law of abbreviation</strong> says that the more often a word
-      is used, the shorter it tends to be. <em>Television</em> becomes <em>TV</em>.
-      <em>Telephone</em> becomes <em>phone</em>.
-    </p>
-
-    <p>
-      The deeper point: if a communication system is under pressure to be efficient, and efficiency
-      means matching code length to probability, then the frequency distribution and the size
-      distribution become two views of the same underlying thing.
-    </p>
-
-    <div class="note">
-      <b>Result:</b> Zipf-like rank-frequency patterns are a natural by-product of optimisation —
-      not a coincidence, and not something that has to be designed in.
+  <!-- M3 -->
+  <details class="acc" id="m3">
+    <summary>
+      <span class="num">03</span>
+      <span class="titles">
+        <span class="title">Efficient coding</span>
+        <span class="subtitle">Short codes for frequent signals</span>
+      </span>
+      <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    <div class="acc-body">
+      <p>
+        In information theory, the most efficient way to encode a message is to give frequent
+        symbols short codes and rare symbols long ones. Morse code does exactly this:
+        <em>E</em> is a single dot; <em>Q</em> is dash–dash–dot–dash.
+      </p>
+      <p>
+        Languages do it too. The <strong>law of abbreviation</strong> says that the more often a
+        word is used, the shorter it tends to be. <em>Television</em> becomes <em>TV</em>.
+        <em>Telephone</em> becomes <em>phone</em>.
+      </p>
+      <p>
+        The deeper point: if a communication system is under pressure to be efficient, and
+        efficiency means matching code length to probability, then the frequency distribution and
+        the size distribution become two views of the same underlying thing.
+      </p>
+      <div class="note">
+        <b>Result:</b> Zipf-like patterns are a natural by-product of optimisation — not a
+        coincidence, and not something that has to be designed in from the top.
+      </div>
     </div>
-  </section>
+  </details>
 
-  <!-- ============ RANDOMNESS ============ -->
-  <section class="panel" id="random" role="tabpanel">
-    <p class="eyebrow">Mechanism 4</p>
-    <h1>Randomness and entropy</h1>
-    <p class="lead">
-      Many evolving systems land in a Zipf-shaped state simply because that state is statistically
-      typical — with no optimisation involved at all.
-    </p>
-
-    <p>
-      Real systems are rarely in equilibrium. They keep changing: new words appear, new cities grow,
-      new links form. They are also constrained — not fully ordered (where everything would be
-      equal) and not fully random (where everything would be equally likely).
-    </p>
-
-    <p>
-      For a broad class of systems sitting in that middle ground, Zipf&rsquo;s law turns out to be an
-      almost inevitable description. It&rsquo;s the state the system spends most of its time in — an
-      <strong>attractor</strong>, in the same way that a well-shuffled deck is almost certainly not
-      in sorted order.
-    </p>
-
-    <p>
-      Researchers formalise this using ideas from statistical mechanics and algorithmic information
-      theory: the Zipf distribution maximises certain kinds of entropy under realistic constraints,
-      so it dominates the space of possible outcomes.
-    </p>
-  </section>
-
-  <!-- ============ HIDDEN CAUSES ============ -->
-  <section class="panel" id="hidden" role="tabpanel">
-    <p class="eyebrow">Mechanism 5</p>
-    <h1>Hidden causes</h1>
-    <p class="lead">
-      A clean Zipf pattern can be the shadow of many messy processes mixed together.
-    </p>
-
-    <p>
-      Suppose a word&rsquo;s frequency depends on factors you can&rsquo;t see directly — the topic
-      being discussed, the register of speech, who is talking. Each context has its own frequency
-      distribution. What you observe is the mixture.
-    </p>
-
-    <p>
-      Mixtures of many different sub-processes often smooth out into a Zipf-like curve even when
-      no single sub-process is Zipfian. The pattern is real, but the cause isn&rsquo;t one thing —
-      it&rsquo;s a crowd of small causes averaging out.
-    </p>
-
-    <div class="note">
-      <b>A useful caution:</b> observing Zipf&rsquo;s law does not prove <em>which</em> mechanism
-      produced it. Several very different processes can leave exactly the same fingerprint.
+  <!-- M4 -->
+  <details class="acc" id="m4">
+    <summary>
+      <span class="num">04</span>
+      <span class="titles">
+        <span class="title">Randomness &amp; entropy</span>
+        <span class="subtitle">The typical state of an evolving system</span>
+      </span>
+      <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    <div class="acc-body">
+      <p>
+        Many evolving systems land in a Zipf-shaped state simply because that state is
+        statistically typical — with no optimisation involved at all. Real systems are rarely in
+        equilibrium. New words appear, new cities grow, new links form.
+      </p>
+      <p>
+        They are also constrained: not fully ordered (where everything would be equal) and not
+        fully random (where everything would be equally likely). For a broad class of systems
+        sitting in that middle ground, Zipf&rsquo;s law turns out to be an almost inevitable
+        description.
+      </p>
+      <p>
+        It&rsquo;s the state the system spends most of its time in — an <strong>attractor</strong>,
+        in the same way that a well-shuffled deck is almost certainly not in sorted order.
+        Researchers formalise this using statistical mechanics and information theory: the Zipf
+        distribution maximises certain kinds of entropy under realistic constraints.
+      </p>
     </div>
-  </section>
+  </details>
 
-  <!-- ============ TAKEAWAY ============ -->
-  <section class="panel" id="takeaway" role="tabpanel">
+  <!-- M5 -->
+  <details class="acc" id="m5">
+    <summary>
+      <span class="num">05</span>
+      <span class="titles">
+        <span class="title">Hidden causes</span>
+        <span class="subtitle">A clean pattern from many messy processes</span>
+      </span>
+      <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    <div class="acc-body">
+      <p>
+        A clean Zipf pattern can be the shadow of many messy processes mixed together. Suppose a
+        word&rsquo;s frequency depends on factors you can&rsquo;t see directly — the topic being
+        discussed, the register of speech, who is talking. Each context has its own frequency
+        distribution. What you observe is the mixture.
+      </p>
+      <p>
+        Mixtures of many different sub-processes often smooth out into a Zipf-like curve even when
+        no single sub-process is Zipfian. The pattern is real, but the cause isn&rsquo;t one thing —
+        it&rsquo;s a crowd of small causes averaging out.
+      </p>
+      <div class="note">
+        <b>Useful caution:</b> observing Zipf&rsquo;s law does not prove <em>which</em> mechanism
+        produced it. Several very different processes can leave exactly the same fingerprint.
+      </div>
+    </div>
+  </details>
+
+  <!-- ===== TAKEAWAY ===== -->
+  <section id="takeaway" class="takeaway" style="scroll-margin-top:78px">
     <p class="eyebrow">The short version</p>
-    <h1>Why it works in our world</h1>
-    <p class="lead">
+    <h2>Why it works in our world</h2>
+    <p>
       Zipf&rsquo;s law is an <strong>attractor, not a cause</strong>. Many roads lead to it, and its
-      ingredients are everywhere.
+      ingredients are everywhere: feedback loops, cost–benefit trade-offs, efficient coding, the
+      statistics of evolving systems, and the averaging of many hidden causes.
     </p>
-
     <p>
-      Feedback loops, cost–benefit trade-offs, efficient coding, the statistics of evolving
-      systems, and the averaging of many hidden causes — these processes are common in language,
-      cities, markets, biology and the web. That is why the same shape keeps appearing.
+      That is why the same shape keeps appearing in language, cities, markets, biology and the web.
+      But not everything follows it — earthquake magnitudes and war sizes follow different
+      heavy-tailed distributions. The shape you measure tells you something about the process that
+      generated it, but rarely everything.
     </p>
-
-    <h2>But not everything follows it</h2>
-    <p>
-      Earthquake magnitudes and the sizes of wars follow <em>different</em> heavy-tailed
-      distributions. The particular shape you measure tells you something about the process that
-      generated it — but it rarely tells you everything.
-    </p>
-
     <div class="note">
       <b>One sentence:</b> the second word appears about half as often as the first because
-      <b>popularity reinforces itself</b>, because <b>cheap words get reused</b>, and because
-      <b>many messy processes average out into the same clean curve</b>.
+      popularity reinforces itself, because cheap words get reused, and because many messy processes
+      average out into the same clean curve.
     </div>
   </section>
 
 </main>
 
 <script>
-(function () {
-  const tabsEl = document.querySelector('.tabs');
-  const tabs = Array.from(document.querySelectorAll('.tab'));
-  const panels = Array.from(document.querySelectorAll('.panel'));
-  const indicator = document.querySelector('.indicator');
-
-  function moveIndicator(tab) {
-    indicator.style.width = tab.offsetWidth + 'px';
-    indicator.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
-  }
-
-  function ensureVisible(tab) {
-    const t = tab.getBoundingClientRect();
-    const c = tabsEl.getBoundingClientRect();
-    if (t.left < c.left || t.right > c.right) {
-      tabsEl.scrollLeft += (t.left - c.left) - 20;
-    }
-  }
-
-  function activate(tab, focus) {
-    tabs.forEach(function (t) {
-      const on = t === tab;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-    });
-
-    panels.forEach(function (p) {
-      p.classList.toggle('is-active', p.id === tab.dataset.tab);
-    });
-
-    ensureVisible(tab);
-    moveIndicator(tab);
-    indicator.classList.add('ready');
-
-    if (focus) tab.focus();
-
-    if (window.scrollY > 60) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }
-
-  tabs.forEach(function (tab, i) {
-    tab.tabIndex = tab.classList.contains('is-active') ? 0 : -1;
-
-    tab.addEventListener('click', function () {
-      activate(tab, false);
-    });
-
-    tab.addEventListener('keydown', function (e) {
-      let next = null;
-      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-      if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-      if (e.key === 'Home') next = tabs[0];
-      if (e.key === 'End') next = tabs[tabs.length - 1];
-      if (next) {
-        e.preventDefault();
-        activate(next, true);
-      }
+(function(){
+  /* Close nav dropdown when a link is clicked */
+  const navDd = document.querySelector('.nav-dd');
+  navDd.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      navDd.open = false;
     });
   });
 
-  function reposition() {
-    const active = document.querySelector('.tab.is-active');
-    if (active) moveIndicator(active);
-  }
+  /* Close nav dropdown when clicking outside */
+  document.addEventListener('click', function(e){
+    if (navDd.open && !navDd.contains(e.target)) {
+      navDd.open = false;
+    }
+  });
 
-  window.addEventListener('resize', reposition);
-  window.addEventListener('load', reposition);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(reposition);
-  }
-  reposition();
+  /* Exclusive accordion: only one mechanism open at a time */
+  const accs = Array.from(document.querySelectorAll('.acc'));
+  accs.forEach(function(acc){
+    acc.addEventListener('toggle', function(){
+      if (acc.open) {
+        accs.forEach(function(other){
+          if (other !== acc && other.open) other.open = false;
+        });
+      }
+    });
+  });
 })();
 </script>
 
